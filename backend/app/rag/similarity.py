@@ -1,5 +1,6 @@
 
-from sklearn.metrics.pairwise import cosine_similarity
+from app.rag.embedding import generate_query_embedding
+from app.rag.vector_store import search_chunks
 
 from app.rag.embedding import (
     generate_embeddings,
@@ -7,35 +8,26 @@ from app.rag.embedding import (
 )
 
 
-def search_similar_chunks(chunks, query, top_k=2):
+def search_similar_chunks(query, top_k=2):
 
-    # Extract text from document chunks
-    texts = [chunk["text"] for chunk in chunks]
-
-    # Generate document TF-IDF vectors
-    document_embeddings = generate_embeddings(texts)
-
-    # Generate query TF-IDF vector
+    # Convert user query into TF-IDF vector
     query_embedding = generate_query_embedding(query)
 
-    # Calculate cosine similarity
-    similarity_scores = cosine_similarity(
-        query_embedding,
-        document_embeddings
-    )[0]
+    # Search ChromaDB for similar chunks
+    results = search_chunks(query_embedding, top_k)
 
-    # Get indices of top matching chunks
-    ranked_indices = similarity_scores.argsort()[::-1][:top_k]
+    retrieved_chunks = []
 
-    results = []
+    for i in range(len(results["documents"][0])):
 
-if similarity_scores[index] > 0:
+        # Convert cosine distance into similarity score
+        similarity_score = 1 - results["distances"][0][i]
 
-    results.append({
-        "chunk_index": chunks[index]["chunk_index"],
-        "page_number": chunks[index]["page_number"],
-        "text": chunks[index]["text"],
-        "similarity_score": float(similarity_scores[index])
-    })
+        retrieved_chunks.append({
+            "text": results["documents"][0][i],
+            "page_number": results["metadatas"][0][i]["page_number"],
+            "chunk_index": results["metadatas"][0][i]["chunk_index"],
+            "similarity_score": similarity_score
+        })
 
-    return results
+    return retrieved_chunks
