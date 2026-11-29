@@ -13,9 +13,6 @@ collection = client.get_or_create_collection(
     name="askmydoc",
     metadata={"hnsw:space": "cosine"}
 )
-print("Stored chunks:", collection.count())
-print("Collection metadata:", collection.metadata)
-
 def store_chunks(chunks, embeddings):
 
     collection.add(

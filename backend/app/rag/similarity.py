@@ -22,7 +22,8 @@ def search_similar_chunks(query, top_k=2):
 
         # Convert cosine distance into similarity score
         similarity_score = 1 - results["distances"][0][i]
-
+        if similarity_score < 0.35:
+            continue
         retrieved_chunks.append({
             "text": results["documents"][0][i],
             "page_number": results["metadatas"][0][i]["page_number"],

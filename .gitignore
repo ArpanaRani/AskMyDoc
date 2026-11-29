@@ -19,4 +19,4 @@ __pycache__/
 !.vscode/launch.json
 
 # Generated data
-backend/data/*
+backend/data/
