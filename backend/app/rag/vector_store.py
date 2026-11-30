@@ -13,11 +13,10 @@ collection = client.get_or_create_collection(
     name="askmydoc",
     metadata={"hnsw:space": "cosine"}
 )
-def store_chunks(chunks, embeddings):
-
+def store_chunks(chunks, embeddings, document_id):
     collection.add(
         ids=[
-            f"chunk_{chunk['chunk_index']}"
+            f"{document_id}_chunk_{chunk['chunk_index']}"
             for chunk in chunks
         ],
         embeddings=embeddings.toarray().tolist(),
@@ -28,7 +27,8 @@ def store_chunks(chunks, embeddings):
         metadatas=[
             {
                 "page_number": chunk["page_number"],
-                "chunk_index": chunk["chunk_index"]
+                "chunk_index": chunk["chunk_index"],
+                "document_id": document_id
             }
             for chunk in chunks
         ]
@@ -37,12 +37,13 @@ def store_chunks(chunks, embeddings):
     return len(chunks)
 print("Stored chunks:", collection.count())
 
-def search_chunks(query_embedding, top_k=2):
+def search_chunks(query_embedding, document_id, top_k=2):
 
     results = collection.query(
-        query_embeddings=query_embedding.toarray().tolist(),
-        n_results=top_k,
-        include=["documents", "metadatas", "distances"]
-    )
+            query_embeddings=query_embedding.toarray().tolist(),
+            n_results=top_k,
+            where={"document_id": document_id},
+            include=["documents", "metadatas", "distances"]
+        )
 
     return results
