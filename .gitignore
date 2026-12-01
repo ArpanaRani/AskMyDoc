@@ -20,3 +20,23 @@ __pycache__/
 
 # Generated data
 backend/data/
+
+# iOS / Xcode
+
+# Xcode build products
+build/
+DerivedData/
+
+# Xcode user-specific files
+*.xcuserstate
+xcuserdata/
+
+# Xcode generated files
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager build artifacts
+.build/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
