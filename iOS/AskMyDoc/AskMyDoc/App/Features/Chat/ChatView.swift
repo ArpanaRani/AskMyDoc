@@ -70,6 +70,18 @@ struct ChatView: View {
                                     
                                     Text(message.content)
                                         .textSelection(.enabled)
+                                    Button {
+                                        store.send(.playPauseTapped(message.content))
+                                    } label: {
+                                        Image(
+                                            systemName: store.currentSpeechText == message.content &&
+                                                store.speechState == .speaking
+                                                ? "pause.circle.fill"
+                                                : "play.circle.fill"
+                                        )
+                                        .font(.title2)
+                                        .foregroundStyle(.blue)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12)
