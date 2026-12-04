@@ -8,4 +8,6 @@ python-multipart
 pydantic-settings
 langchain-text-splitters==1.2.0
 scikit-learn
-python -c "import joblib; print(joblib.__version__)"joblib
+pytesseract
+Pillow
+joblib
