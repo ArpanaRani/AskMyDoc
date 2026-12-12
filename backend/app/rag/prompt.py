@@ -1,20 +1,25 @@
+
 def create_prompt(question, retrieved_chunks):
 
-    context = "\n\n".join(
-        chunk["text"] for chunk in retrieved_chunks
-    )
+    # Extract document text returned by ChromaDB
+    documents = [chunk["text"] for chunk in retrieved_chunks]
+    # Combine retrieved document chunks into context
+    context = "\n\n".join(documents)
 
     prompt = f"""
     You are a helpful document assistant.
 
-    Answer the question using only the provided context.
-    If the answer is not available in the context, say
-    that the document does not contain the answer.
+    Answer the user's question using ONLY the
+    information provided in the document context.
 
-    Context:
+    If the answer is not available in the context,
+    say that the document does not contain
+    sufficient information.
+
+    Document Context:
     {context}
 
-    Question:
+    User Question:
     {question}
 
     Answer:

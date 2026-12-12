@@ -11,3 +11,4 @@ scikit-learn
 pytesseract
 Pillow
 joblib
+sentence-transformers==6.3.0
