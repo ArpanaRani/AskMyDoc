@@ -92,7 +92,8 @@ struct APIClient {
               (200...299).contains(httpResponse.statusCode) else {
             throw URLError(.badServerResponse)
         }
-        
+        print(String(data: data, encoding: .utf8) ?? "Unable to read response")
+
         return try JSONDecoder().decode(AskQuestionResponse.self, from: data)
     }
 }
