@@ -54,19 +54,19 @@ AskMyDoc consists of two main components:
    PDF Upload    Ask Question
        |             |
        v             v
-  Text Extraction  Query Embedding
+ Text Extraction  Query Embedding
        |             |
        v             v
-  Text Chunking   ChromaDB Retrieval
+ Text Chunking   ChromaDB Retrieval
        |             |
        v             v
-  TF-IDF Embeddings  Similarity Ranking
+ Dense Embeddings  Similarity Search
        |             |
        v             v
-  ChromaDB Storage  Retrieved Context
+ ChromaDB Storage Retrieved Context
                      |
                      v
-                 Prompt Creation
+                Prompt Creation
                      |
                      v
                Ollama (Qwen 2.5)
@@ -76,6 +76,7 @@ AskMyDoc consists of two main components:
                      |
                      v
                 iOS Application
+
 ```
 
 ## RAG Workflow
@@ -89,20 +90,21 @@ When a user uploads a PDF:
 3. If a page contains no embedded text, the page is rendered as an image and Tesseract OCR attempts text extraction.
 4. Extracted text is divided into smaller chunks using RecursiveCharacterTextSplitter.
 5. Each chunk retains its page number and chunk index.
-6. TF-IDF generates vector representations of the chunks.
+6. Sentence Transformers generates dense embeddings for the document chunks.
 7. Chunks, embeddings, and metadata are stored in ChromaDB.
 
 ### 2. Question Answering
 
 When a user asks a question:
 
-1. The question is converted into a TF-IDF vector using the previously saved vectorizer.
-2. ChromaDB retrieves the top three candidate chunks belonging to the selected document.
-3. Cosine similarity and keyword matching are combined to calculate a ranking score.
-4. Chunks below the configured relevance threshold are discarded.
-5. The retrieved context and user question are combined into a prompt.
-6. Ollama runs the Qwen 2.5 3B model locally to generate an answer.
-7. The answer is returned to the iOS application.
+1. The user question is converted into a dense embedding using the same Sentence Transformers model.
+2. ChromaDB performs vector similarity search to retrieve relevant chunks from the selected document.
+3. Relevant chunks are selected based on their similarity scores.
+4. The retrieved context and user question are combined into a prompt.
+5. Ollama runs the Qwen 2.5 3B model locally to generate a context-based answer.
+6. The answer is returned to the iOS application.
+
+The dense embedding approach enables semantic retrieval, allowing the system to find conceptually related content even when the question uses different wording from the original document.
 
 ## Technology Stack
 
@@ -368,17 +370,18 @@ The `document_id` ensures retrieval is restricted to the selected document.
 - The application depends on a locally running Ollama service and the Qwen 2.5 3B model.
 - Authentication and user management are not implemented.
 
-## Future Enhancements
+## Features
 
-- Evaluate BM25 retrieval against TF-IDF.
-- Explore dense embeddings for contextual retrieval.
-- Implement hybrid search combining lexical and semantic retrieval.
-- Improve retrieval ranking and evaluation.
-- Add persistent chat history.
-- Support additional OCR languages.
-- Add configurable API environments.
-- Introduce automated backend and iOS tests.
-- Explore streaming LLM responses.
+- **PDF Upload:** Upload PDF documents from the iOS application.
+- **Text Extraction:** Extract text using PyMuPDF, with Tesseract OCR as a fallback for scanned pages.
+- **Document Chunking:** Split extracted text into smaller chunks using LangChain's RecursiveCharacterTextSplitter.
+- **Dense Embeddings:** Generate semantic vector representations using Sentence Transformers (`all-MiniLM-L6-v2`).
+- **Vector Storage:** Store document chunks, embeddings, and metadata in persistent ChromaDB storage.
+- **Semantic Search:** Retrieve relevant document chunks based on the semantic similarity between user questions and document content.
+- **Document-Specific Retrieval:** Restrict retrieval to the document selected by the user.
+- **Local LLM:** Generate context-based answers using Qwen 2.5 3B through Ollama.
+- **iOS Application:** A SwiftUI application structured using The Composable Architecture (TCA).
+- **Conversational Interaction:** Ask follow-up questions within the current app session.
 
 ## Purpose of This Project
 
